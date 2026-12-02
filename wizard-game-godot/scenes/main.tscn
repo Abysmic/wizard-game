@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://ce7kx38ljphab"]
+
+[ext_resource type="Script" uid="uid://dtwqaqq0emkwc" path="res://scripts/Player.cs" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://cedg18qjqe83y" path="res://scripts/Floor.cs" id="2_0wfyh"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1odyg"]
+radius = 12.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1odyg"]
+size = Vector2(800, 40)
+
+[node name="Main" type="Node2D" unique_id=1963040259]
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1371287452]
+position = Vector2(450, 300)
+script = ExtResource("1_o5qli")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=2108463373]
+shape = SubResource("CircleShape2D_1odyg")
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=831243398]
+position = Vector2(450, 400)
+script = ExtResource("2_0wfyh")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=321576751]
+shape = SubResource("RectangleShape2D_1odyg")
