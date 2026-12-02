@@ -6,8 +6,11 @@
 **/obj/
 
 # IDE
-.vs/
-.idea/
+**/.vs/
+**/.idea/
 
 # macOS
 .DS_Store
+
+# Windows
+Thumbs.db
