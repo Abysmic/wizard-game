@@ -7,6 +7,8 @@ public partial class Player : CharacterBody2D
     [Export] public float MoveSpeed = 200.0f;
     [Export] public float JumpForce = 400.0f;
     [Export] public float Gravity = 980.0f;
+    [Export] public float Acceleration = 1500.0f; 
+    [Export] public float Deceleration = 2000.0f; 
     [Export] public float CrouchSpeed = 80.0f;
     [Export] public float StandingRadius = 12.0f;
     [Export] public float CrouchingRadius = 6.0f;
@@ -66,7 +68,14 @@ public partial class Player : CharacterBody2D
 
         float speed = _isCrouching ? CrouchSpeed : MoveSpeed;
 
-        velocity.X = direction * speed;
+        // Calculate the desired horizontal velocity.
+        float targetVelocity = direction * speed;
+
+        // Use acceleration when moving and deceleration when no horizontal input is provided.
+        float rate = direction != 0.0f ? Acceleration : Deceleration;
+
+        // move currrent velocity towards the target velocity at the specified rate (Acceleration or Deceleration)
+        velocity.X = Mathf.MoveToward(velocity.X, targetVelocity, rate * (float)delta);
 
         // Apply movement and resolve collisions.
         Velocity = velocity;
