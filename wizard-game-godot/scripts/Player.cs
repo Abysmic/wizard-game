@@ -1,7 +1,7 @@
 
 using Godot;
 
-// Handles player movement, physics and rendering.
+// Handles player movement and physics.
 public partial class Player : CharacterBody2D
 {
     [Export] public float MoveSpeed = 200.0f;
@@ -10,6 +10,13 @@ public partial class Player : CharacterBody2D
     [Export] public float CrouchSpeed = 80.0f;
 
     private bool _isCrouching = false;
+
+    // Read-only states for rendering and other game systems.
+    public bool IsCrouching => _isCrouching;
+    public bool IsGrounded => IsOnFloor();
+    public bool IsMoving => Mathf.Abs(Velocity.X) > 0.1f;
+    public bool IsJumping => !IsOnFloor() && Velocity.Y < 0;
+    public bool IsFalling => !IsOnFloor() && Velocity.Y > 0;
 
     // Updates player movement every physics tick.
     // delta: Time since the previous physics tick (seconds).
@@ -42,19 +49,5 @@ public partial class Player : CharacterBody2D
         // Apply movement and resolve collisions.
         Velocity = velocity;
         MoveAndSlide();
-
-        QueueRedraw();
-    }
-
-    // Renders the placeholder character.
-    // Crouching changes the visual size, not the collision shape.
-    public override void _Draw()
-    {
-        float radius = _isCrouching ? 6.0f : 12.0f;
-
-        // Keep the bottom of the circle at floor level.
-        float offset = 12.0f - radius;
-
-        DrawCircle(new Vector2(0, offset), radius, Colors.White);
     }
 }
