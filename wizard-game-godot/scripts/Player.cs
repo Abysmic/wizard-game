@@ -12,11 +12,15 @@ public partial class Player : CharacterBody2D
     [Export] public float CrouchSpeed = 80.0f;
     [Export] public float StandingRadius = 12.0f;
     [Export] public float CrouchingRadius = 6.0f;
+    [Export] public float CoyoteTime = 0.2f; // Time allowed to jump after leaving the ground (seconds).
+    [Export] public float JumpBufferTime = 0.1f; // Time allowed to jump after pressing the jump button (seconds).
 
     private bool _isCrouching = false;
     private CollisionShape2D _collision = null!;    
     private CircleShape2D _standingShape = null!;
     private CircleShape2D _crouchingShape = null!;
+    private float _coyoteTimer = 0.0f;
+    private float _jumpBufferTimer = 0.0f;
 
     // Read-only states for rendering and other game systems.
     public bool IsCrouching => _isCrouching;
@@ -57,11 +61,7 @@ public partial class Player : CharacterBody2D
 
         UpdateCrouch();
 
-        // Allow jumping only when grounded and not crouching.
-        if (Input.IsActionJustPressed("jump") && IsOnFloor() && !_isCrouching)
-        {
-            velocity.Y = -JumpForce;
-        }
+        UpdateJump(ref velocity, (float)delta);
 
         // Horizontal input: -1 (left), 0 (idle), 1 (right).
         float direction = Input.GetAxis("move_left", "move_right");
@@ -80,6 +80,43 @@ public partial class Player : CharacterBody2D
         // Apply movement and resolve collisions.
         Velocity = velocity;
         MoveAndSlide();
+    }
+
+    // Handles normal jumping, coyote time and jump buffering.
+    // velocity: Player velocity passed by reference so changes persist.
+    // delta: Time since the previous physics tick (seconds).
+    private void UpdateJump(ref Vector2 velocity, float delta)
+    {
+        if (IsOnFloor())
+        {
+            _coyoteTimer = CoyoteTime;
+        }
+        else
+        {
+            // Count down while airborne, clamping at zero.
+            _coyoteTimer = Mathf.Max(0.0f, _coyoteTimer - delta);
+        }
+
+        if (Input.IsActionJustPressed("jump"))
+        {
+            _jumpBufferTimer = JumpBufferTime;
+        }
+        else
+        {
+            // Expire the buffered input after the configured duration.
+            _jumpBufferTimer = Mathf.Max(0.0f, _jumpBufferTimer - delta);
+        }
+
+        bool canJump = IsOnFloor() || _coyoteTimer > 0.0f;
+
+        if (_jumpBufferTimer > 0.0f && canJump && !_isCrouching)
+        {
+            velocity.Y = -JumpForce;
+
+            // Reset timers
+            _coyoteTimer = 0.0f;
+            _jumpBufferTimer = 0.0f;
+        }
     }
 
     // Handles transitions between standing and crouching.
