@@ -6,6 +6,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1odyg"]
 size = Vector2(800, 40)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qdj5a"]
+size = Vector2(100, 45)
+
 [node name="Main" type="Node2D" unique_id=1963040259]
 
 [node name="Player" parent="." unique_id=397522899 instance=ExtResource("1_0wfyh")]
@@ -17,3 +20,9 @@ script = ExtResource("2_0wfyh")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=321576751]
 shape = SubResource("RectangleShape2D_1odyg")
+
+[node name="Obstacle" type="StaticBody2D" parent="." unique_id=696518886]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacle" unique_id=1093603160]
+position = Vector2(600, 345)
+shape = SubResource("RectangleShape2D_qdj5a")
