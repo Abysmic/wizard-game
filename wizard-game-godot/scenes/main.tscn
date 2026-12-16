@@ -9,6 +9,9 @@ size = Vector2(800, 40)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qdj5a"]
 size = Vector2(100, 45)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jc63w"]
+size = Vector2(120, 10)
+
 [node name="Main" type="Node2D" unique_id=1963040259]
 
 [node name="Player" parent="." unique_id=397522899 instance=ExtResource("1_0wfyh")]
@@ -33,3 +36,18 @@ offset_top = 322.5
 offset_right = 650.0
 offset_bottom = 367.5
 color = Color(0.17254902, 0.42352942, 0.46666667, 1)
+
+[node name="DropPlatform" type="StaticBody2D" parent="." unique_id=696188934]
+position = Vector2(300, 320)
+collision_layer = 2
+
+[node name="ColorRect" type="ColorRect" parent="DropPlatform" unique_id=1255800258]
+offset_left = -60.0
+offset_top = -5.0
+offset_right = 60.0
+offset_bottom = 5.0
+color = Color(0.8235294, 0.43529412, 0.019607844, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DropPlatform" unique_id=1195753998]
+shape = SubResource("RectangleShape2D_jc63w")
+one_way_collision = true
