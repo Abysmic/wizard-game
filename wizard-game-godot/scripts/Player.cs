@@ -14,6 +14,12 @@ public partial class Player : CharacterBody2D
     [Export] public float CrouchingRadius = 6.0f;
     [Export] public float CoyoteTime = 0.2f; // Time allowed to jump after leaving the ground (seconds).
     [Export] public float JumpBufferTime = 0.1f; // Time allowed to jump after pressing the jump button (seconds).
+    [Export] public float DropThroughTime = 0.2f; // How long the player ignores drop-through platforms (seconds).
+    [Export] public float DoubleTapTime = 0.25f; // Max time between two crouch taps to drop (seconds).
+    [Export] public float FastFallMultiplier = 2.0f; // Gravity multiplier while holding crouch in the air.
+    [Export] public float MaxFallSpeed = 500.0f;     // Max falling speed normally (pixels/second).
+    [Export] public float FastFallMaxSpeed = 800.0f; // Max falling speed while holding crouch (pixels/second).
+    [Export] public float JumpCutMultiplier = 0.5f; // Fraction of upward speed kept when jump is released early.
 
     private bool _isCrouching = false;
     private CollisionShape2D _collision = null!;    
@@ -21,6 +27,9 @@ public partial class Player : CharacterBody2D
     private CircleShape2D _crouchingShape = null!;
     private float _coyoteTimer = 0.0f;
     private float _jumpBufferTimer = 0.0f;
+    private const int PlatformLayer = 2; // Physics layer used by drop-through platforms.
+    private float _dropTimer = 0.0f;
+    private float _doubleTapTimer = 0.0f;
 
     // Read-only states for rendering and other game systems.
     public bool IsCrouching => _isCrouching;
@@ -53,15 +62,31 @@ public partial class Player : CharacterBody2D
     {
         Vector2 velocity = Velocity;
 
-        // Apply gravity when airborne.
+        // Apply gravity when airborne, stronger while holding crouch (fast fall).
         if (!IsOnFloor())
         {
-            velocity.Y += Gravity * (float)delta; // v = u + at
+            bool fastFalling = Input.IsActionPressed("crouch");
+
+            float gravity = fastFalling ? Gravity * FastFallMultiplier : Gravity;
+            float maxFallSpeed = fastFalling ? FastFallMaxSpeed : MaxFallSpeed;
+
+            velocity.Y += gravity * (float)delta; // v = u + at
+
+            // Limit how fast the player can fall.
+            velocity.Y = Mathf.Min(velocity.Y, maxFallSpeed);
+
+            // Variable jump height: releasing jump while rising cuts the jump short.
+            if (Input.IsActionJustReleased("jump") && velocity.Y < 0.0f)
+            {
+                velocity.Y *= JumpCutMultiplier;
+            }
         }
 
         UpdateCrouch();
 
         UpdateJump(ref velocity, (float)delta);
+
+        UpdateDropThrough((float)delta);
 
         // Horizontal input: -1 (left), 0 (idle), 1 (right).
         float direction = Input.GetAxis("move_left", "move_right");
@@ -116,6 +141,56 @@ public partial class Player : CharacterBody2D
             // Reset timers
             _coyoteTimer = 0.0f;
             _jumpBufferTimer = 0.0f;
+        }
+    }
+
+// Lets the player drop through one-way platforms by jumping while crouched.
+// delta: Time since the previous physics tick (seconds).
+    private void UpdateDropThrough(float delta)
+    {
+        // Shrink the double-tap window, clamping at zero.
+        _doubleTapTimer = Mathf.Max(0.0f, _doubleTapTimer - delta);
+
+        bool doubleTapped = false;
+
+        if (Input.IsActionJustPressed("crouch"))
+        {
+            if (_doubleTapTimer > 0.0f)
+            {
+                // Second tap arrived in time.
+                doubleTapped = true;
+
+                // Close the window so a third tap starts fresh.
+                _doubleTapTimer = 0.0f;
+            }
+            else
+            {
+                // First tap: open the window.
+                _doubleTapTimer = DoubleTapTime;
+            }
+        }
+
+        if (doubleTapped && IsOnFloor())
+        {
+            // Stop colliding with drop-through platforms.
+            SetCollisionMaskValue(PlatformLayer, false);
+            _dropTimer = DropThroughTime;
+
+            // Cancel the buffered jump and coyote time,
+            // otherwise the player can jump straight back up.
+            _jumpBufferTimer = 0.0f;
+            _coyoteTimer = 0.0f;
+        }
+        else if (_dropTimer > 0.0f)
+        {
+            // Count down, clamping at zero (same pattern as the coyote timer).
+            _dropTimer = Mathf.Max(0.0f, _dropTimer - delta);
+
+            if (_dropTimer == 0.0f)
+            {
+                // Time's up: collide with platforms again.
+                SetCollisionMaskValue(PlatformLayer, true);
+            }
         }
     }
 
