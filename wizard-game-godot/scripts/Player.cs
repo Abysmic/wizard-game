@@ -16,6 +16,10 @@ public partial class Player : CharacterBody2D
     [Export] public float JumpBufferTime = 0.1f; // Time allowed to jump after pressing the jump button (seconds).
     [Export] public float DropThroughTime = 0.2f; // How long the player ignores drop-through platforms (seconds).
     [Export] public float DoubleTapTime = 0.25f; // Max time between two crouch taps to drop (seconds).
+    [Export] public float FastFallMultiplier = 2.0f; // Gravity multiplier while holding crouch in the air.
+    [Export] public float MaxFallSpeed = 500.0f;     // Max falling speed normally (pixels/second).
+    [Export] public float FastFallMaxSpeed = 800.0f; // Max falling speed while holding crouch (pixels/second).
+    [Export] public float JumpCutMultiplier = 0.5f; // Fraction of upward speed kept when jump is released early.
 
     private bool _isCrouching = false;
     private CollisionShape2D _collision = null!;    
@@ -58,10 +62,24 @@ public partial class Player : CharacterBody2D
     {
         Vector2 velocity = Velocity;
 
-        // Apply gravity when airborne.
+        // Apply gravity when airborne, stronger while holding crouch (fast fall).
         if (!IsOnFloor())
         {
-            velocity.Y += Gravity * (float)delta; // v = u + at
+            bool fastFalling = Input.IsActionPressed("crouch");
+
+            float gravity = fastFalling ? Gravity * FastFallMultiplier : Gravity;
+            float maxFallSpeed = fastFalling ? FastFallMaxSpeed : MaxFallSpeed;
+
+            velocity.Y += gravity * (float)delta; // v = u + at
+
+            // Limit how fast the player can fall.
+            velocity.Y = Mathf.Min(velocity.Y, maxFallSpeed);
+
+            // Variable jump height: releasing jump while rising cuts the jump short.
+            if (Input.IsActionJustReleased("jump") && velocity.Y < 0.0f)
+            {
+                velocity.Y *= JumpCutMultiplier;
+            }
         }
 
         UpdateCrouch();
