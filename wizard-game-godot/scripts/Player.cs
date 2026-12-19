@@ -27,7 +27,6 @@ public partial class Player : CharacterBody2D
     private RectangleShape2D _crouchingShape = null!;
     private float _coyoteTimer = 0.0f;
     private float _jumpBufferTimer = 0.0f;
-    private const int PlatformLayer = 2; // Physics layer used by drop-through platforms.
     private float _dropTimer = 0.0f;
     private float _doubleTapTimer = 0.0f;
 
@@ -192,6 +191,8 @@ public partial class Player : CharacterBody2D
             }
         }
     }
+
+    private const int PlatformLayer = 2; // Physics layer used by drop-through platforms.
 
     // Handles transitions between standing and crouching.
     private void UpdateCrouch()
