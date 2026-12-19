@@ -10,21 +10,21 @@ public partial class Player : CharacterBody2D
     [Export] public float Acceleration = 1500.0f; 
     [Export] public float Deceleration = 2000.0f; 
     [Export] public float CrouchSpeed = 80.0f;
-    [Export] public float StandingRadius = 12.0f;
-    [Export] public float CrouchingRadius = 6.0f;
+    [Export] public Vector2 StandingSize = new Vector2(20.0f, 24.0f);  // Width, height while standing.
+    [Export] public Vector2 CrouchingSize = new Vector2(20.0f, 12.0f); // Width, height while crouching.
     [Export] public float CoyoteTime = 0.2f; // Time allowed to jump after leaving the ground (seconds).
     [Export] public float JumpBufferTime = 0.1f; // Time allowed to jump after pressing the jump button (seconds).
     [Export] public float DropThroughTime = 0.2f; // How long the player ignores drop-through platforms (seconds).
     [Export] public float DoubleTapTime = 0.25f; // Max time between two crouch taps to drop (seconds).
     [Export] public float FastFallMultiplier = 2.0f; // Gravity multiplier while holding crouch in the air.
-    [Export] public float MaxFallSpeed = 500.0f;     // Max falling speed normally (pixels/second).
+    [Export] public float MaxFallSpeed = 500.0f; // Max falling speed normally (pixels/second).
     [Export] public float FastFallMaxSpeed = 800.0f; // Max falling speed while holding crouch (pixels/second).
     [Export] public float JumpCutMultiplier = 0.5f; // Fraction of upward speed kept when jump is released early.
 
     private bool _isCrouching = false;
     private CollisionShape2D _collision = null!;    
-    private CircleShape2D _standingShape = null!;
-    private CircleShape2D _crouchingShape = null!;
+    private RectangleShape2D _standingShape = null!;
+    private RectangleShape2D _crouchingShape = null!;
     private float _coyoteTimer = 0.0f;
     private float _jumpBufferTimer = 0.0f;
     private const int PlatformLayer = 2; // Physics layer used by drop-through platforms.
@@ -43,14 +43,14 @@ public partial class Player : CharacterBody2D
     {
         _collision = GetNode<CollisionShape2D>("CollisionShape2D");
 
-        _standingShape = new CircleShape2D
+        _standingShape = new RectangleShape2D
         {
-            Radius = StandingRadius
+            Size = StandingSize
         };
 
-        _crouchingShape = new CircleShape2D
+        _crouchingShape = new RectangleShape2D
         {
-            Radius = CrouchingRadius
+            Size = CrouchingSize
         };
 
         _collision.Shape = _standingShape;
@@ -144,8 +144,8 @@ public partial class Player : CharacterBody2D
         }
     }
 
-// Lets the player drop through one-way platforms by jumping while crouched.
-// delta: Time since the previous physics tick (seconds).
+    // Lets the player drop through one-way platforms by jumping while crouched.
+    // delta: Time since the previous physics tick (seconds).
     private void UpdateDropThrough(float delta)
     {
         // Shrink the double-tap window, clamping at zero.
@@ -157,7 +157,6 @@ public partial class Player : CharacterBody2D
         {
             if (_doubleTapTimer > 0.0f)
             {
-                // Second tap arrived in time.
                 doubleTapped = true;
 
                 // Close the window so a third tap starts fresh.
@@ -205,7 +204,7 @@ public partial class Player : CharacterBody2D
             _collision.Shape = _crouchingShape;
 
             // Keep the bottom of the collision shape fixed.
-            _collision.Position = new Vector2(0, StandingRadius - CrouchingRadius);
+            _collision.Position = new Vector2(0, (StandingSize.Y - CrouchingSize.Y) / 2.0f);
         }
         else if (!wantsToCrouch && _isCrouching && CanStand())
         {
