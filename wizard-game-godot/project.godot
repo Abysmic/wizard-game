@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="WizardGameGodot"
-run/main_scene="uid://csjhticxw3i3n"
+run/main_scene="uid://ce7kx38ljphab"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
