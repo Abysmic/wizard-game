@@ -10,17 +10,25 @@ public partial class Player : CharacterBody2D
     [Export] public float Acceleration = 1500.0f; 
     [Export] public float Deceleration = 2000.0f; 
     [Export] public float CrouchSpeed = 80.0f;
-    [Export] public float StandingRadius = 12.0f;
-    [Export] public float CrouchingRadius = 6.0f;
+    [Export] public Vector2 StandingSize = new Vector2(20.0f, 24.0f);  // Width, height while standing.
+    [Export] public Vector2 CrouchingSize = new Vector2(20.0f, 12.0f); // Width, height while crouching.
     [Export] public float CoyoteTime = 0.2f; // Time allowed to jump after leaving the ground (seconds).
     [Export] public float JumpBufferTime = 0.1f; // Time allowed to jump after pressing the jump button (seconds).
+    [Export] public float DropThroughTime = 0.2f; // How long the player ignores drop-through platforms (seconds).
+    [Export] public float DoubleTapTime = 0.25f; // Max time between two crouch taps to drop (seconds).
+    [Export] public float FastFallMultiplier = 2.0f; // Gravity multiplier while holding crouch in the air.
+    [Export] public float MaxFallSpeed = 500.0f; // Max falling speed normally (pixels/second).
+    [Export] public float FastFallMaxSpeed = 800.0f; // Max falling speed while holding crouch (pixels/second).
+    [Export] public float JumpCutMultiplier = 0.5f; // Fraction of upward speed kept when jump is released early.
 
     private bool _isCrouching = false;
     private CollisionShape2D _collision = null!;    
-    private CircleShape2D _standingShape = null!;
-    private CircleShape2D _crouchingShape = null!;
+    private RectangleShape2D _standingShape = null!;
+    private RectangleShape2D _crouchingShape = null!;
     private float _coyoteTimer = 0.0f;
     private float _jumpBufferTimer = 0.0f;
+    private float _dropTimer = 0.0f;
+    private float _doubleTapTimer = 0.0f;
 
     // Read-only states for rendering and other game systems.
     public bool IsCrouching => _isCrouching;
@@ -34,14 +42,14 @@ public partial class Player : CharacterBody2D
     {
         _collision = GetNode<CollisionShape2D>("CollisionShape2D");
 
-        _standingShape = new CircleShape2D
+        _standingShape = new RectangleShape2D
         {
-            Radius = StandingRadius
+            Size = StandingSize
         };
 
-        _crouchingShape = new CircleShape2D
+        _crouchingShape = new RectangleShape2D
         {
-            Radius = CrouchingRadius
+            Size = CrouchingSize
         };
 
         _collision.Shape = _standingShape;
@@ -53,15 +61,31 @@ public partial class Player : CharacterBody2D
     {
         Vector2 velocity = Velocity;
 
-        // Apply gravity when airborne.
+        // Apply gravity when airborne, stronger while holding crouch (fast fall).
         if (!IsOnFloor())
         {
-            velocity.Y += Gravity * (float)delta; // v = u + at
+            bool fastFalling = Input.IsActionPressed("crouch");
+
+            float gravity = fastFalling ? Gravity * FastFallMultiplier : Gravity;
+            float maxFallSpeed = fastFalling ? FastFallMaxSpeed : MaxFallSpeed;
+
+            velocity.Y += gravity * (float)delta; // v = u + at
+
+            // Limit how fast the player can fall.
+            velocity.Y = Mathf.Min(velocity.Y, maxFallSpeed);
+
+            // Variable jump height: releasing jump while rising cuts the jump short.
+            if (Input.IsActionJustReleased("jump") && velocity.Y < 0.0f)
+            {
+                velocity.Y *= JumpCutMultiplier;
+            }
         }
 
         UpdateCrouch();
 
         UpdateJump(ref velocity, (float)delta);
+
+        UpdateDropThrough((float)delta);
 
         // Horizontal input: -1 (left), 0 (idle), 1 (right).
         float direction = Input.GetAxis("move_left", "move_right");
@@ -119,6 +143,57 @@ public partial class Player : CharacterBody2D
         }
     }
 
+    // Lets the player drop through one-way platforms by jumping while crouched.
+    // delta: Time since the previous physics tick (seconds).
+    private void UpdateDropThrough(float delta)
+    {
+        // Shrink the double-tap window, clamping at zero.
+        _doubleTapTimer = Mathf.Max(0.0f, _doubleTapTimer - delta);
+
+        bool doubleTapped = false;
+
+        if (Input.IsActionJustPressed("crouch"))
+        {
+            if (_doubleTapTimer > 0.0f)
+            {
+                doubleTapped = true;
+
+                // Close the window so a third tap starts fresh.
+                _doubleTapTimer = 0.0f;
+            }
+            else
+            {
+                // First tap: open the window.
+                _doubleTapTimer = DoubleTapTime;
+            }
+        }
+
+        if (doubleTapped && IsOnFloor())
+        {
+            // Stop colliding with drop-through platforms.
+            SetCollisionMaskValue(PlatformLayer, false);
+            _dropTimer = DropThroughTime;
+
+            // Cancel the buffered jump and coyote time,
+            // otherwise the player can jump straight back up.
+            _jumpBufferTimer = 0.0f;
+            _coyoteTimer = 0.0f;
+        }
+        else if (_dropTimer > 0.0f)
+        {
+            // Count down, clamping at zero (same pattern as the coyote timer).
+            _dropTimer = Mathf.Max(0.0f, _dropTimer - delta);
+
+            if (_dropTimer == 0.0f)
+            {
+                // Time's up: collide with platforms again.
+                SetCollisionMaskValue(PlatformLayer, true);
+            }
+        }
+    }
+
+    private const int PlatformLayer = 2; // Physics layer used by drop-through platforms.
+
     // Handles transitions between standing and crouching.
     private void UpdateCrouch()
     {
@@ -130,7 +205,7 @@ public partial class Player : CharacterBody2D
             _collision.Shape = _crouchingShape;
 
             // Keep the bottom of the collision shape fixed.
-            _collision.Position = new Vector2(0, StandingRadius - CrouchingRadius);
+            _collision.Position = new Vector2(0, (StandingSize.Y - CrouchingSize.Y) / 2.0f);
         }
         else if (!wantsToCrouch && _isCrouching && CanStand())
         {

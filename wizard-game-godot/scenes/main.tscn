@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://db5g4icepk86c" path="res://scenes/player.tscn" id="1_0wfyh"]
 [ext_resource type="Script" uid="uid://cedg18qjqe83y" path="res://scripts/Floor.cs" id="2_0wfyh"]
+[ext_resource type="PackedScene" uid="uid://nflkjyon87oh" path="res://scenes/drop_platform.tscn" id="3_sugp2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1odyg"]
 size = Vector2(800, 40)
@@ -33,3 +34,19 @@ offset_top = 322.5
 offset_right = 650.0
 offset_bottom = 367.5
 color = Color(0.17254902, 0.42352942, 0.46666667, 1)
+
+[node name="DropPlatform" parent="." unique_id=671935559 instance=ExtResource("3_sugp2")]
+position = Vector2(300, 320)
+
+[node name="DropPlatform2" parent="." unique_id=1401440621 instance=ExtResource("3_sugp2")]
+position = Vector2(200, 320)
+
+[node name="DropPlatform3" parent="." unique_id=19137274 instance=ExtResource("3_sugp2")]
+position = Vector2(200, 250)
+
+[node name="DropPlatform4" parent="." unique_id=1586906246 instance=ExtResource("3_sugp2")]
+position = Vector2(300, 250)
+
+[node name="DropPlatform5" parent="." unique_id=1389132100 instance=ExtResource("3_sugp2")]
+position = Vector2(250, 200)
+scale = Vector2(1.5, 1)
