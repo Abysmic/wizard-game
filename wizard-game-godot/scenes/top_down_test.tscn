@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://csjhticxw3i3n"]
+
+[ext_resource type="PackedScene" uid="uid://biep6y7dmox3k" path="res://scenes/top_down_player.tscn" id="1_uv2wk"]
+[ext_resource type="PackedScene" uid="uid://ck2k3qn7dtgss" path="res://scenes/test_tree.tscn" id="2_mulk4"]
+
+[node name="Node2D" type="Node2D" unique_id=1649291140]
+
+[node name="Ground" type="ColorRect" parent="." unique_id=152595562]
+offset_right = 500.0
+offset_bottom = 500.0
+color = Color(0, 0.97857016, 0, 0.33333334)
+
+[node name="World" type="Node2D" parent="." unique_id=2040683676]
+y_sort_enabled = true
+
+[node name="TopDownPlayer" parent="World" unique_id=1991139978 instance=ExtResource("1_uv2wk")]
+
+[node name="test_tree" parent="World" unique_id=1507064110 instance=ExtResource("2_mulk4")]
+position = Vector2(100, 100)
+
+[node name="test_tree2" parent="World" unique_id=1215921801 instance=ExtResource("2_mulk4")]
+position = Vector2(140, 120)
+
+[node name="test_tree3" parent="World" unique_id=347140987 instance=ExtResource("2_mulk4")]
+position = Vector2(90, 80)
+
+[node name="test_tree4" parent="World" unique_id=1443161728 instance=ExtResource("2_mulk4")]
+position = Vector2(50, 180)
+
+[node name="test_tree5" parent="World" unique_id=1045813565 instance=ExtResource("2_mulk4")]
+position = Vector2(160, 50)

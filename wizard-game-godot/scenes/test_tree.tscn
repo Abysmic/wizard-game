@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://ck2k3qn7dtgss"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uj04i"]
+size = Vector2(32, 12)
+
+[node name="test_tree" type="StaticBody2D" unique_id=1507064110]
+
+[node name="trunk" type="ColorRect" parent="." unique_id=1322690886]
+offset_left = -16.0
+offset_top = -64.0
+offset_right = 16.0
+color = Color(0.4862745, 0.27058825, 0.105882354, 1)
+
+[node name="outline" type="ColorRect" parent="trunk" unique_id=1014944373]
+z_index = -1
+layout_mode = 0
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 35.0
+offset_bottom = 67.0
+color = Color(0, 0, 0, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1014320857]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_uj04i")
+
+[node name="trunk2" type="ColorRect" parent="." unique_id=1158195645]
+offset_left = -32.0
+offset_top = -128.0
+offset_right = 32.0
+offset_bottom = -64.0
+color = Color(0.46611214, 0.64732355, 0.39515328, 1)
+
+[node name="outline" type="ColorRect" parent="trunk2" unique_id=1216567353]
+z_index = -1
+layout_mode = 0
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 67.0
+offset_bottom = 67.0
+color = Color(0, 0, 0, 1)
