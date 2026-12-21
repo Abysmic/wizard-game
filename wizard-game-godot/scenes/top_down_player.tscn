@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://biep6y7dmox3k"]
 
 [ext_resource type="Script" uid="uid://cwn1y51ncx882" path="res://scripts/TopDownPlayer.cs" id="1_2hsqi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/wizard_3.png" id="2_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uj04i"]
 size = Vector2(20, 8)
@@ -9,10 +10,10 @@ size = Vector2(20, 8)
 motion_mode = 1
 script = ExtResource("1_2hsqi")
 
-[node name="visuals" type="ColorRect" parent="." unique_id=1401925922]
-offset_left = -10.0
-offset_top = -28.0
-offset_right = 10.0
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -90)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("2_sprite")
 
 [node name="collisionshape" type="CollisionShape2D" parent="." unique_id=974829551]
 position = Vector2(0, -4)
