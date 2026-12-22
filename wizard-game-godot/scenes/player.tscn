@@ -2,16 +2,42 @@
 
 [ext_resource type="Script" uid="uid://dtwqaqq0emkwc" path="res://scripts/Player.cs" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://dssrfxfq7lig8" path="res://scripts/PlayerVisuals.cs" id="2_g2els"]
+[ext_resource type="PackedScene" uid="uid://bjbcau5sb3eqy" path="res://scenes/spell.tscn" id="2_qlg0r"]
+[ext_resource type="Script" uid="uid://cd3ttacmkcmn8" path="res://scripts/Health.cs" id="3_qhqgy"]
+[ext_resource type="Script" uid="uid://utbha71god7p" path="res://scripts/Hurtbox.cs" id="4_dqkch"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uj04i"]
 size = Vector2(20, 24)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p5viw"]
+size = Vector2(20, 24)
+
 [node name="Player" type="CharacterBody2D" unique_id=397522899]
+collision_layer = 4
 collision_mask = 3
 script = ExtResource("1_3vyb7")
+SpellScene = ExtResource("2_qlg0r")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1181666603]
 shape = SubResource("RectangleShape2D_uj04i")
 
 [node name="Visuals" type="Node2D" parent="." unique_id=583675194]
 script = ExtResource("2_g2els")
+
+[node name="Health" type="Node" parent="." unique_id=1198868634]
+script = ExtResource("3_qhqgy")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1313193360]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_dqkch")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1444181494]
+shape = SubResource("RectangleShape2D_p5viw")
+debug_color = Color(0.8254479, 0.38631636, 0.26718605, 0.41960785)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1816130356]
+
+[node name="HealthLabel" type="Label" parent="HUD" unique_id=359060643]
+offset_right = 40.0
+offset_bottom = 23.0
