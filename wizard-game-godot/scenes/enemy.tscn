@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://irwepi4o1yse"]
+
+[ext_resource type="Script" uid="uid://cd3ttacmkcmn8" path="res://scripts/Health.cs" id="1_4ra3w"]
+[ext_resource type="Script" uid="uid://utbha71god7p" path="res://scripts/Hurtbox.cs" id="2_5uy6h"]
+[ext_resource type="Script" uid="uid://cwn6mlmcjwgnl" path="res://scripts/Hitbox.cs" id="3_c4w8v"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uj04i"]
+size = Vector2(20, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p5viw"]
+size = Vector2(20, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jc63w"]
+size = Vector2(20, 24)
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=402999447]
+collision_layer = 8
+collision_mask = 5
+
+[node name="Visuals" type="ColorRect" parent="." unique_id=2115708949]
+offset_left = -10.0
+offset_top = -12.0
+offset_right = 10.0
+offset_bottom = 12.0
+color = Color(1, 0, 0, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=68897893]
+shape = SubResource("RectangleShape2D_uj04i")
+
+[node name="Health" type="Node" parent="." unique_id=1783661779]
+script = ExtResource("1_4ra3w")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1699378239]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("2_5uy6h")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=423726783]
+shape = SubResource("RectangleShape2D_p5viw")
+debug_color = Color(0.38343063, 0.6059135, 0.2857112, 0.41960785)
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1340486930]
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("3_c4w8v")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=34963772]
+shape = SubResource("RectangleShape2D_jc63w")
+debug_color = Color(0.8670643, 0.33754244, 0.29547778, 0.41960785)
