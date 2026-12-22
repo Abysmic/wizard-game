@@ -8,28 +8,26 @@ public partial class TopDownPlayer : CharacterBody2D
     [Export] public float Deceleration = 1600.0f;
 
     private Sprite2D _sprite = null!;
-    private Texture2D _down = null!;
-    private Texture2D _downDiagonal = null!;
-    private Texture2D _side = null!;
-    private Texture2D _upDiagonal = null!;
-    private Texture2D _up = null!;
+    private Texture2D _facingDown = null!;
+    private Texture2D _facingDownRight = null!;
+    private Texture2D _facingRight = null!;
+    private Texture2D _facingUpRight = null!;
+    private Texture2D _facingUp = null!;
 
     public override void _Ready()
     {
         _sprite = GetNode<Sprite2D>("Sprite2D");
-        _down = GD.Load<Texture2D>("res://assets/sprites/wizard_1.png");
-        _downDiagonal = GD.Load<Texture2D>("res://assets/sprites/wizard_2.png");
-        _side = GD.Load<Texture2D>("res://assets/sprites/wizard_3.png");
-        _upDiagonal = GD.Load<Texture2D>("res://assets/sprites/wizard_4.png");
-        _up = GD.Load<Texture2D>("res://assets/sprites/wizard_5.png");
+        _facingDown = GD.Load<Texture2D>("res://assets/sprites/wizard_1.png");
+        _facingDownRight = GD.Load<Texture2D>("res://assets/sprites/wizard_2.png");
+        _facingRight = GD.Load<Texture2D>("res://assets/sprites/wizard_3.png");
+        _facingUpRight = GD.Load<Texture2D>("res://assets/sprites/wizard_4.png");
+        _facingUp = GD.Load<Texture2D>("res://assets/sprites/wizard_5.png");
     }
 
     // Updates movement every physics tick.
     // delta: Time since the previous physics tick (seconds).
     public override void _PhysicsProcess(double delta)
     {
-        // x: -1 (left) to 1 (right), y: -1 (up) to 1 (down).
-        // GetVector keeps diagonal movement the same speed as straight movement.
         Vector2 direction = Input.GetVector("move_left", "move_right", "move_up", "move_down");
 
         Vector2 targetVelocity = direction * MoveSpeed;
@@ -41,6 +39,11 @@ public partial class TopDownPlayer : CharacterBody2D
 
         MoveAndSlide();
 
+        UpdateSpriteDirection(direction);
+    }
+
+    private void UpdateSpriteDirection(Vector2 direction)
+    {
         if (direction == Vector2.Zero)
         {
             return;
@@ -50,15 +53,15 @@ public partial class TopDownPlayer : CharacterBody2D
 
         if (direction.Y > 0.0f)
         {
-            _sprite.Texture = direction.X != 0.0f ? _downDiagonal : _down;
+            _sprite.Texture = direction.X == 0.0f ? _facingDown : _facingDownRight;
         }
         else if (direction.Y < 0.0f)
         {
-            _sprite.Texture = direction.X != 0.0f ? _upDiagonal : _up;
+            _sprite.Texture = direction.X == 0.0f ? _facingUp : _facingUpRight;
         }
         else
         {
-            _sprite.Texture = _side;
+            _sprite.Texture = _facingRight;
         }
     }
 }
