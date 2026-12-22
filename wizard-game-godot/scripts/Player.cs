@@ -12,7 +12,7 @@ public partial class Player : CharacterBody2D
     [Export] public float CrouchSpeed = 80.0f;
     [Export] public Vector2 StandingSize = new Vector2(20.0f, 24.0f);  // Width, height while standing.
     [Export] public Vector2 CrouchingSize = new Vector2(20.0f, 12.0f); // Width, height while crouching.
-    [Export] public float CoyoteTime = 0.2f; // Time allowed to jump after leaving the ground (seconds).
+    [Export] public float CoyoteTime = 0.1f; // Time allowed to jump after leaving the ground (seconds).
     [Export] public float JumpBufferTime = 0.1f; // Time allowed to jump after pressing the jump button (seconds).
     [Export] public float DropThroughTime = 0.2f; // How long the player ignores drop-through platforms (seconds).
     [Export] public float DoubleTapTime = 0.25f; // Max time between two crouch taps to drop (seconds).
@@ -20,9 +20,13 @@ public partial class Player : CharacterBody2D
     [Export] public float MaxFallSpeed = 500.0f; // Max falling speed normally (pixels/second).
     [Export] public float FastFallMaxSpeed = 800.0f; // Max falling speed while holding crouch (pixels/second).
     [Export] public float JumpCutMultiplier = 0.5f; // Fraction of upward speed kept when jump is released early.
-
+    [Export] public int MaxHealth = 3;
+    [Export] public float InvincibilityTime = 1.0f; // Seconds of i-frames after being hit.
+    [Export] public PackedScene SpellScene = null!; // The spell to cast (drag spell.tscn here).
+    [Export] public float AttackCooldown = 0.3f; // Minimum time between casts (seconds).
     private bool _isCrouching = false;
-    private CollisionShape2D _collision = null!;    
+    private CollisionShape2D _collision = null!;
+    private CollisionShape2D _hurtboxCollision = null!;    
     private RectangleShape2D _standingShape = null!;
     private RectangleShape2D _crouchingShape = null!;
     private float _coyoteTimer = 0.0f;
@@ -36,6 +40,11 @@ public partial class Player : CharacterBody2D
     public bool IsMoving => Mathf.Abs(Velocity.X) > 0.1f;
     public bool IsJumping => !IsOnFloor() && Velocity.Y < 0;
     public bool IsFalling => !IsOnFloor() && Velocity.Y > 0;
+
+    private float _facing = 1.0f;     // 1 = facing right, -1 = facing left. Spells fly this way.
+    private float _attackTimer = 0.0f;
+    private Label _healthLabel = null!;
+
 
     // Initializes the player's collision shapes.
     public override void _Ready()
@@ -53,6 +62,19 @@ public partial class Player : CharacterBody2D
         };
 
         _collision.Shape = _standingShape;
+
+        _hurtboxCollision = GetNode<CollisionShape2D>("Hurtbox/CollisionShape2D");
+        _hurtboxCollision.Shape = _standingShape;
+
+        Health health = GetNode<Health>("Health");
+        health.Setup(MaxHealth);
+        health.HealthChanged += OnHealthChanged;
+        health.Died += OnDied;
+
+        GetNode<Hurtbox>("Hurtbox").InvincibilityTime = InvincibilityTime;
+
+        _healthLabel = GetNode<Label>("HUD/HealthLabel");
+        OnHealthChanged(health.CurrentHealth, health.MaxHealth);
     }
 
     // Updates player movement every physics tick.
@@ -90,6 +112,11 @@ public partial class Player : CharacterBody2D
         // Horizontal input: -1 (left), 0 (idle), 1 (right).
         float direction = Input.GetAxis("move_left", "move_right");
 
+        if (direction != 0.0f)
+        {
+            _facing = direction > 0.0f ? 1.0f : -1.0f;
+        }
+
         float speed = _isCrouching ? CrouchSpeed : MoveSpeed;
 
         // Calculate the desired horizontal velocity.
@@ -104,6 +131,9 @@ public partial class Player : CharacterBody2D
         // Apply movement and resolve collisions.
         Velocity = velocity;
         MoveAndSlide();
+        UpdateAttack((float)delta);
+
+        
     }
 
     // Handles normal jumping, coyote time and jump buffering.
@@ -201,18 +231,29 @@ public partial class Player : CharacterBody2D
 
         if (wantsToCrouch && IsOnFloor() && !_isCrouching)
         {
-            _isCrouching = true;
-            _collision.Shape = _crouchingShape;
-
-            // Keep the bottom of the collision shape fixed.
-            _collision.Position = new Vector2(0, (StandingSize.Y - CrouchingSize.Y) / 2.0f);
+            SetCrouching(true);
         }
         else if (!wantsToCrouch && _isCrouching && CanStand())
         {
-            _isCrouching = false;
-            _collision.Shape = _standingShape;
-            _collision.Position = Vector2.Zero;
+            SetCrouching(false);
         }
+    }
+
+    // Switches the body and hurtbox between their standing and crouching shapes.
+    private void SetCrouching(bool crouching)
+    {
+        _isCrouching = crouching;
+
+        RectangleShape2D shape = crouching ? _crouchingShape : _standingShape;
+
+        // Keep the bottom of the shapes fixed when crouching.
+        Vector2 offset = crouching ? new Vector2(0, (StandingSize.Y - CrouchingSize.Y) / 2.0f) : Vector2.Zero;
+
+        _collision.Shape = shape;
+        _collision.Position = offset;
+
+        _hurtboxCollision.Shape = shape;
+        _hurtboxCollision.Position = offset;
     }
 
     
@@ -256,4 +297,42 @@ public partial class Player : CharacterBody2D
         // Standing is safe only if no collisions were detected.
         return collisions.Count == 0;
     }
+
+// Casts a spell when attack is pressed and the cooldown has finished.
+private void UpdateAttack(float delta)
+{
+    _attackTimer = Mathf.Max(0.0f, _attackTimer - delta);
+
+    if (Input.IsActionJustPressed("attack") && _attackTimer == 0.0f)
+    {
+        CastSpell();
+        _attackTimer = AttackCooldown;
+    }
+}
+
+// Creates a spell and sends it the way the player is facing.
+private void CastSpell()
+{
+    Spell spell = SpellScene.Instantiate<Spell>();
+    spell.Direction = new Vector2(_facing, 0.0f);
+
+    // Add it to the level, not the player, so it doesn't move with the player.
+    GetParent().AddChild(spell);
+
+    // Start just in front of the player, lower down when crouching.
+    float heightOffset = _isCrouching ? (StandingSize.Y - CrouchingSize.Y) / 2.0f : 0.0f;
+    spell.GlobalPosition = GlobalPosition + new Vector2(_facing * 12.0f, heightOffset);
+}
+
+private void OnHealthChanged(int current, int max)
+{
+    _healthLabel.Text = $"Health: {current}/{max}";
+}
+
+// Remove the player when it dies (for now).
+private void OnDied()
+{
+    QueueFree();
+}
+
 }

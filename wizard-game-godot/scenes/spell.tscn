@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bjbcau5sb3eqy"]
+
+[ext_resource type="Script" uid="uid://bnjyrqqfwbo6n" path="res://scripts/Spell.cs" id="1_ipndw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_uj04i"]
+radius = 4.0
+
+[node name="Spell" type="Area2D" unique_id=714812674]
+collision_layer = 0
+collision_mask = 33
+script = ExtResource("1_ipndw")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=358419085]
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+color = Color(0.836253, 0.37966204, 0.14400944, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=864309993]
+shape = SubResource("CircleShape2D_uj04i")

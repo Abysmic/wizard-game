@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://irwepi4o1yse"]
 
 [ext_resource type="Script" uid="uid://cd3ttacmkcmn8" path="res://scripts/Health.cs" id="1_4ra3w"]
+[ext_resource type="Script" uid="uid://bjqomtqi7h1b0" path="res://scripts/Enemy.cs" id="1_5uy6h"]
 [ext_resource type="Script" uid="uid://utbha71god7p" path="res://scripts/Hurtbox.cs" id="2_5uy6h"]
 [ext_resource type="Script" uid="uid://cwn6mlmcjwgnl" path="res://scripts/Hitbox.cs" id="3_c4w8v"]
 
@@ -13,9 +14,9 @@ size = Vector2(20, 24)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jc63w"]
 size = Vector2(20, 24)
 
-[node name="CharacterBody2D" type="CharacterBody2D" unique_id=402999447]
+[node name="Enemy" type="CharacterBody2D" unique_id=402999447]
 collision_layer = 8
-collision_mask = 5
+script = ExtResource("1_5uy6h")
 
 [node name="Visuals" type="ColorRect" parent="." unique_id=2115708949]
 offset_left = -10.0
