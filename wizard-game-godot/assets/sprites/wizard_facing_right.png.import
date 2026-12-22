@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chyho6xd2dm1j"
-path="res://.godot/imported/wizard_2.png-a3edc968b672b3af6fb8e718eca5f08c.ctex"
+uid="uid://dqx40bgo0raig"
+path="res://.godot/imported/wizard_facing_right.png-a3d2a7110593d7dd9636dd6fa79809e9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/wizard_2.png"
-dest_files=["res://.godot/imported/wizard_2.png-a3edc968b672b3af6fb8e718eca5f08c.ctex"]
+source_file="res://assets/sprites/wizard_facing_right.png"
+dest_files=["res://.godot/imported/wizard_facing_right.png-a3d2a7110593d7dd9636dd6fa79809e9.ctex"]
 
 [params]
 

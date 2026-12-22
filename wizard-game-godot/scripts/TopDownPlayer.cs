@@ -17,11 +17,11 @@ public partial class TopDownPlayer : CharacterBody2D
     public override void _Ready()
     {
         _sprite = GetNode<Sprite2D>("Sprite2D");
-        _facingDown = GD.Load<Texture2D>("res://assets/sprites/wizard_1.png");
-        _facingDownRight = GD.Load<Texture2D>("res://assets/sprites/wizard_2.png");
-        _facingRight = GD.Load<Texture2D>("res://assets/sprites/wizard_3.png");
-        _facingUpRight = GD.Load<Texture2D>("res://assets/sprites/wizard_4.png");
-        _facingUp = GD.Load<Texture2D>("res://assets/sprites/wizard_5.png");
+        _facingDown = GD.Load<Texture2D>("res://assets/sprites/wizard_facing_down.png");
+        _facingDownRight = GD.Load<Texture2D>("res://assets/sprites/wizard_facing_down_right.png");
+        _facingRight = GD.Load<Texture2D>("res://assets/sprites/wizard_facing_right.png");
+        _facingUpRight = GD.Load<Texture2D>("res://assets/sprites/wizard_facing_up_right.png");
+        _facingUp = GD.Load<Texture2D>("res://assets/sprites/wizard_facing_up.png");
     }
 
     // Updates movement every physics tick.

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://te6hcbkact44"
-path="res://.godot/imported/wizard_5.png-4d1cc7d0ad18b041524d15ecd269210e.ctex"
+path="res://.godot/imported/wizard_facing_up.png-b9a9e1c74cdd366e75c3711c74bb62ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/wizard_5.png"
-dest_files=["res://.godot/imported/wizard_5.png-4d1cc7d0ad18b041524d15ecd269210e.ctex"]
+source_file="res://assets/sprites/wizard_facing_up.png"
+dest_files=["res://.godot/imported/wizard_facing_up.png-b9a9e1c74cdd366e75c3711c74bb62ad.ctex"]
 
 [params]
 
